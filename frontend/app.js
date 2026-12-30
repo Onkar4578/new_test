@@ -45,7 +45,7 @@ async function viewProfile() {
 
 async function updateName(name) {
   const res = await fetch("/api/profile", {
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       "X-Demo-Session": sessionId,
