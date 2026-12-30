@@ -1,0 +1,356 @@
+# Enriched OpenAPI 3.1.0 specification for https://github.com/Onkar4578/new_test
+openapi: 3.1.0
+info:
+  title: TIA Demo App
+  version: 1.0.0
+  summary: In-memory FastAPI demo API for TIA frontend-to-backend impact analysis
+  description: 'Small in-memory FastAPI backend (`backend/main.py`) paired with a
+    plain HTML/CSS/JS frontend (`frontend/index.html`, `frontend/app.js`). Used to
+    evaluate how TIA detects frontend API contract breakage across PR #1 (`main` 06c348a
+    -> `test/frontend-changes` 21841b2). Demo data only: no database, no real passwords,
+    tokens, or secrets.'
+  contact:
+    name: demo-team
+    url: https://github.com/Onkar4578/new_test
+servers:
+- url: http://127.0.0.1:8010
+  description: Local uvicorn development server
+tags:
+- name: Auth
+  description: Registration, login, and session logout endpoints
+- name: Profile
+  description: Authenticated demo user profile read and update endpoints
+paths:
+  /api/register:
+    post:
+      tags:
+      - Auth
+      summary: Register a demo user
+      description: Creates a user entry in the in-memory `USERS` dictionary using
+        a SHA-256 demo password hash. Usernames are trimmed and lowercased.
+      operationId: register_api_register_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              username: alice
+              name: Alice Demo
+              password: secret
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+              example:
+                username: alice
+                name: Alice Demo
+        '409':
+          description: Username already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+              example:
+                detail: Username already registered
+        '422':
+          description: Validation Error
+          content: &id001
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/login:
+    post:
+      tags:
+      - Auth
+      summary: Sign in to the demo app
+      description: Validates username and demo password against `USERS`, creates a
+        16-byte random hex `session_id` in `SESSIONS`, and returns it.
+      operationId: login_api_login_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: alice
+              password: secret
+      responses:
+        '200':
+          description: Login succeeded; session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              example:
+                session_id: 9f86d081884c7d659a2feaa0c55ad015
+                username: alice
+                name: Alice Demo
+        '401':
+          description: Invalid demo credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+              example:
+                detail: Invalid demo credentials
+        '422':
+          description: Validation Error
+          content: *id001
+  /api/profile:
+    get:
+      tags:
+      - Profile
+      summary: View current user profile
+      description: Looks up the current user via the `X-Demo-Session` header in `SESSIONS`.
+      operationId: view_profile_api_profile_get
+      security:
+      - DemoSessionHeader: []
+      parameters:
+      - &id002
+        name: X-Demo-Session
+        in: header
+        required: false
+        description: Demo session ID returned by POST /api/login. Required at runtime;
+          missing or unknown values return HTTP 401.
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+        example: 9f86d081884c7d659a2feaa0c55ad015
+      responses:
+        '200':
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+              example:
+                username: alice
+                name: Alice Demo
+        '401':
+          description: Not logged in or unknown user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+              example:
+                detail: Not logged in
+        '422':
+          description: Validation Error
+          content: *id001
+    put:
+      tags:
+      - Profile
+      summary: Update user display name
+      description: Updates the authenticated user's display `name` (trimmed). Only
+        HTTP `PUT` is accepted (`PATCH` returns `405 Method Not Allowed`).
+      operationId: update_name_api_profile_put
+      security:
+      - DemoSessionHeader: []
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+            example:
+              name: Alice Updated
+      responses:
+        '200':
+          description: Display name updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+              example:
+                username: alice
+                name: Alice Updated
+        '401':
+          description: Not logged in or unknown user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+              example:
+                detail: Not logged in
+        '422':
+          description: Validation Error
+          content: *id001
+  /api/logout:
+    post:
+      tags:
+      - Auth
+      summary: Sign out of the demo app
+      description: Deletes the session ID from the in-memory `SESSIONS` dictionary.
+      operationId: logout_api_logout_post
+      security:
+      - DemoSessionHeader: []
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: Session terminated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+              example:
+                status: logged_out
+        '401':
+          description: Not logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDetail'
+              example:
+                detail: Not logged in
+        '422':
+          description: Validation Error
+          content: *id001
+components:
+  securitySchemes:
+    DemoSessionHeader:
+      type: apiKey
+      in: header
+      name: X-Demo-Session
+      description: Opaque hex session ID returned by `POST /api/login`.
+  schemas:
+    RegisterRequest:
+      type: object
+      title: RegisterRequest
+      required:
+      - username
+      - name
+      - password
+      properties:
+        username:
+          type: string
+          minLength: 2
+          maxLength: 40
+          title: Username
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          title: Name
+        password:
+          type: string
+          minLength: 4
+          maxLength: 80
+          title: Password
+    LoginRequest:
+      type: object
+      title: LoginRequest
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+          title: Username
+        password:
+          type: string
+          title: Password
+    UpdateProfileRequest:
+      type: object
+      title: UpdateProfileRequest
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+          title: Name
+    UserProfile:
+      type: object
+      title: UserProfile
+      required:
+      - username
+      - name
+      properties:
+        username:
+          type: string
+          title: Username
+        name:
+          type: string
+          title: Name
+    LoginResponse:
+      type: object
+      title: LoginResponse
+      required:
+      - session_id
+      - username
+      - name
+      properties:
+        session_id:
+          type: string
+          title: Session Id
+        username:
+          type: string
+          title: Username
+        name:
+          type: string
+          title: Name
+    LogoutResponse:
+      type: object
+      title: LogoutResponse
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          title: Status
+          example: logged_out
+    ErrorDetail:
+      type: object
+      title: ErrorDetail
+      required:
+      - detail
+      properties:
+        detail:
+          type: string
+          title: Detail
+    HTTPValidationError:
+      type: object
+      title: HTTPValidationError
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          title: Detail
+    ValidationError:
+      type: object
+      title: ValidationError
+      required:
+      - loc
+      - msg
+      - type
+      properties:
+        loc:
+          type: array
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context

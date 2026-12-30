@@ -1,0 +1,32 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: new-test-app
+  description: In-memory FastAPI + HTML/JS demo app for TIA frontend-to-backend impact
+    analysis
+  annotations:
+    github.com/project-slug: Onkar4578/new_test
+    tia.io/criticality: medium
+  tags:
+  - python
+  - fastapi
+  - javascript
+  - tia-demo
+spec:
+  type: service
+  lifecycle: experimental
+  owner: demo-team
+  providesApis:
+  - new-test-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: new-test-api
+  description: OpenAPI 3.1.0 contract for TIA Demo App
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: demo-team
+  definition:
+    $text: ./openapi.yaml

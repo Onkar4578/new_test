@@ -1,0 +1,225 @@
+{
+  "repo": "https://github.com/Onkar4578/new_test",
+  "base_commit": "06c348a",
+  "head_commit": "21841b2",
+  "total_endpoints": 5,
+  "main_matches": 5,
+  "pr_branch_matches": 2,
+  "pr_branch_broken": 3,
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/register",
+      "tag": "Auth",
+      "backend_handler": "backend/main.py:register",
+      "frontend_caller": "frontend/app.js:registerUser",
+      "auth_header": null,
+      "request_schema": "RegisterRequest",
+      "request_fields": [
+        {
+          "name": "username",
+          "type": "string",
+          "required": true,
+          "minLength": 2,
+          "maxLength": 40
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "minLength": 1,
+          "maxLength": 80
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "required": true,
+          "minLength": 4,
+          "maxLength": 80
+        }
+      ],
+      "response_schema": "UserProfile",
+      "success_status": 201,
+      "error_statuses": [
+        409,
+        422
+      ],
+      "main_branch": {
+        "method": "POST",
+        "path": "/api/register",
+        "body_keys": [
+          "username",
+          "name",
+          "password"
+        ],
+        "live_status": 201,
+        "matches_spec": true
+      },
+      "pr_branch": {
+        "method": "POST",
+        "path": "/api/register",
+        "body_keys": [
+          "username",
+          "full_name",
+          "password"
+        ],
+        "live_status": 422,
+        "matches_spec": false,
+        "issue": "Body key renamed from 'name' to 'full_name' (commit b8166d6, frontend/app.js:12) -> HTTP 422 body.name Field required"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/login",
+      "tag": "Auth",
+      "backend_handler": "backend/main.py:login",
+      "frontend_caller": "frontend/app.js:loginUser",
+      "auth_header": null,
+      "request_schema": "LoginRequest",
+      "request_fields": [
+        {
+          "name": "username",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "response_schema": "LoginResponse",
+      "success_status": 200,
+      "error_statuses": [
+        401,
+        422
+      ],
+      "main_branch": {
+        "method": "POST",
+        "path": "/api/login",
+        "body_keys": [
+          "username",
+          "password"
+        ],
+        "live_status": 200,
+        "matches_spec": true
+      },
+      "pr_branch": {
+        "method": "POST",
+        "path": "/api/signin",
+        "body_keys": [
+          "username",
+          "password"
+        ],
+        "live_status": 405,
+        "matches_spec": false,
+        "issue": "URL changed from '/api/login' to '/api/signin' (commit 2631c60, frontend/app.js:20) -> HTTP 405 Method Not Allowed (StaticFiles mounted at '/')"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/profile",
+      "tag": "Profile",
+      "backend_handler": "backend/main.py:view_profile",
+      "frontend_caller": "frontend/app.js:viewProfile",
+      "auth_header": "X-Demo-Session",
+      "request_schema": null,
+      "request_fields": [],
+      "response_schema": "UserProfile",
+      "success_status": 200,
+      "error_statuses": [
+        401,
+        422
+      ],
+      "main_branch": {
+        "method": "GET",
+        "path": "/api/profile",
+        "body_keys": [],
+        "live_status": 200,
+        "matches_spec": true
+      },
+      "pr_branch": {
+        "method": "GET",
+        "path": "/api/profile",
+        "body_keys": [],
+        "live_status": 200,
+        "matches_spec": true,
+        "issue": null
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/profile",
+      "tag": "Profile",
+      "backend_handler": "backend/main.py:update_name",
+      "frontend_caller": "frontend/app.js:updateName",
+      "auth_header": "X-Demo-Session",
+      "request_schema": "UpdateProfileRequest",
+      "request_fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "minLength": 1,
+          "maxLength": 80
+        }
+      ],
+      "response_schema": "UserProfile",
+      "success_status": 200,
+      "error_statuses": [
+        401,
+        422
+      ],
+      "main_branch": {
+        "method": "PUT",
+        "path": "/api/profile",
+        "body_keys": [
+          "name"
+        ],
+        "live_status": 200,
+        "matches_spec": true
+      },
+      "pr_branch": {
+        "method": "PATCH",
+        "path": "/api/profile",
+        "body_keys": [
+          "name"
+        ],
+        "live_status": 405,
+        "matches_spec": false,
+        "issue": "HTTP method changed from 'PUT' to 'PATCH' (commit 4740899, frontend/app.js:48) -> HTTP 405 Method Not Allowed"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/logout",
+      "tag": "Auth",
+      "backend_handler": "backend/main.py:logout",
+      "frontend_caller": "frontend/app.js:logoutUser",
+      "auth_header": "X-Demo-Session",
+      "request_schema": null,
+      "request_fields": [],
+      "response_schema": "LogoutResponse",
+      "success_status": 200,
+      "error_statuses": [
+        401,
+        422
+      ],
+      "main_branch": {
+        "method": "POST",
+        "path": "/api/logout",
+        "body_keys": [],
+        "live_status": 200,
+        "matches_spec": true
+      },
+      "pr_branch": {
+        "method": "POST",
+        "path": "/api/logout",
+        "body_keys": [],
+        "live_status": 200,
+        "matches_spec": true,
+        "issue": null
+      }
+    }
+  ]
+}
