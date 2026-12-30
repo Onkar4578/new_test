@@ -9,7 +9,7 @@ async function registerUser(username, name, password) {
   const res = await fetch("/api/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, name, password }),
+    body: JSON.stringify({ username, full_name: name, password }),
   });
   const data = await res.json();
   showStatus("Register", res.status, data);
