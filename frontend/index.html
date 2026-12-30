@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIA Demo App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>TIA Demo App</h1>
+    <p class="subtitle">Simple in-memory demo (no real passwords or secrets)</p>
+
+    <section class="card">
+      <h2>Register</h2>
+      <form id="register-form">
+        <label for="reg-username">Username</label>
+        <input id="reg-username" name="username" required />
+        <label for="reg-name">Display name</label>
+        <input id="reg-name" name="name" required />
+        <label for="reg-password">Demo password</label>
+        <input id="reg-password" name="password" type="password" required />
+        <button id="register-btn" type="submit">Register</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Login</h2>
+      <form id="login-form">
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" required />
+        <label for="login-password">Demo password</label>
+        <input id="login-password" name="password" type="password" required />
+        <button id="login-btn" type="submit">Login</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Profile</h2>
+      <div class="actions">
+        <button id="view-profile-btn" type="button">View Profile</button>
+        <button id="logout-btn" type="button">Logout</button>
+      </div>
+      <div id="profile-output" class="output">Not loaded</div>
+      <form id="update-name-form">
+        <label for="new-name">New display name</label>
+        <input id="new-name" name="name" required />
+        <button id="update-name-btn" type="submit">Update Name</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Last Response</h2>
+      <pre id="status-log" class="output">Ready</pre>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

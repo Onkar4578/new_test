@@ -1,0 +1,9 @@
+service: new-test-app
+owner: demo-team
+criticality: medium
+entry_points:
+  post /api/register: Register a demo user
+  post /api/login: Sign in to the demo app
+  get /api/profile: View current user profile
+  put /api/profile: Update user display name
+  post /api/logout: Sign out of the demo app

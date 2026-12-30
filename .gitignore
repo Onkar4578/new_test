@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.tia-data/
+.DS_Store
