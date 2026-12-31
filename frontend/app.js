@@ -9,7 +9,7 @@ async function registerUser(username, name, password) {
   const res = await fetch("/api/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, name, password }),
+    body: JSON.stringify({ username, full_name: name, password }),
   });
   const data = await res.json();
   showStatus("Register", res.status, data);
@@ -17,7 +17,7 @@ async function registerUser(username, name, password) {
 }
 
 async function loginUser(username, password) {
-  const res = await fetch("/api/login", {
+  const res = await fetch("/api/signin", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
@@ -45,7 +45,7 @@ async function viewProfile() {
 
 async function updateName(name) {
   const res = await fetch("/api/profile", {
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       "X-Demo-Session": sessionId,

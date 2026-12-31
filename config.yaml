@@ -1,0 +1,80 @@
+# Structured repository and TIA test-scenario configuration for new_test
+repository:
+  name: new_test
+  url: https://github.com/Onkar4578/new_test
+  pull_request: https://github.com/Onkar4578/new_test/pull/1
+  base_branch: main
+  base_commit: 06c348a
+  head_branch: test/frontend-changes
+  head_commit: 21841b2
+runtime:
+  framework: FastAPI
+  storage: in-memory dicts (USERS, SESSIONS)
+  host: 127.0.0.1
+  port: 8010
+  base_url: http://127.0.0.1:8010
+  entrypoint: backend.main:app
+  frontend_dir: frontend
+dependencies:
+- fastapi>=0.100
+- uvicorn>=0.23
+- pydantic>=2
+endpoints:
+- method: POST
+  path: /api/register
+  handler: register
+  auth: false
+  success_status: 201
+- method: POST
+  path: /api/login
+  handler: login
+  auth: false
+  success_status: 200
+- method: GET
+  path: /api/profile
+  handler: view_profile
+  auth: true
+  success_status: 200
+- method: PUT
+  path: /api/profile
+  handler: update_name
+  auth: true
+  success_status: 200
+- method: POST
+  path: /api/logout
+  handler: logout
+  auth: true
+  success_status: 200
+pr1_scenarios:
+- id: a
+  commit: 2631c60
+  file: frontend/app.js
+  line: 20
+  change: /api/login -> /api/signin
+  expected_runtime_status: 405
+  tia_detected: true
+  tia_severity: medium
+- id: b
+  commit: b8166d6
+  file: frontend/app.js
+  line: 12
+  change: register JSON field name -> full_name
+  expected_runtime_status: 422
+  tia_detected: false
+  tia_severity: low
+- id: c
+  commit: '4740899'
+  file: frontend/app.js
+  line: 48
+  change: updateName HTTP method PUT -> PATCH
+  expected_runtime_status: 405
+  tia_detected: true
+  tia_severity: medium
+- id: d
+  commit: 21841b2
+  file: frontend/index.html
+  line: 23
+  change: button text Register -> Create Account
+  expected_runtime_status: 200
+  tia_detected: false
+  tia_severity: none
